@@ -16,7 +16,22 @@ public partial class ListEntryPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        collectionView.ItemsSource = await database.GetShopListsAsync();
+        // păstrăm filtrul la revenirea din ListPage
+        await LoadListsAsync(searchBar.Text);
+    }
+
+    // Sarcina 1: căutare la fiecare modificare a textului
+    async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        await LoadListsAsync(e.NewTextValue);
+    }
+
+    // dacă textul e gol, afișăm toate listele
+    async Task LoadListsAsync(string? text)
+    {
+        collectionView.ItemsSource = string.IsNullOrWhiteSpace(text)
+            ? await database.GetShopListsAsync()
+            : await database.SearchShopListsAsync(text);
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
