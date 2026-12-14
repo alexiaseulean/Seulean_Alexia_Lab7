@@ -2,13 +2,12 @@ namespace SeuleanAlexiaLab7.Data;
 
 public static class Constants
 {
-    public const string DatabaseFilename = "ShoppingList.db3";
+#if ANDROID
+    // emulatorul Android vede calculatorul la adresa 10.0.2.2
+    public const string BaseAddress = "http://10.0.2.2:5176/";
+#else
+    public const string BaseAddress = "http://localhost:5176/";
+#endif
 
-    public const SQLite.SQLiteOpenFlags Flags =
-        SQLite.SQLiteOpenFlags.ReadWrite |
-        SQLite.SQLiteOpenFlags.Create |
-        SQLite.SQLiteOpenFlags.SharedCache;
-
-    public static string DatabasePath =>
-        Path.Combine(FileSystem.AppDataDirectory, DatabaseFilename);
+    public const string ShopListsUrl = "api/shoplists";
 }

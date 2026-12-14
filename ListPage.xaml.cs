@@ -1,4 +1,3 @@
-using SQLite;
 using SeuleanAlexiaLab7.Data;
 using SeuleanAlexiaLab7.Models;
 
@@ -6,12 +5,12 @@ namespace SeuleanAlexiaLab7;
 
 public partial class ListPage : ContentPage, IQueryAttributable
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListPage(ShoppingListDatabase database)
+    public ListPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -42,13 +41,20 @@ public partial class ListPage : ContentPage, IQueryAttributable
 
         try
         {
-            await database.SaveShopListAsync(slist);
+            bool saved = await service.SaveShopListAsync(slist);
+            if (!saved)
+            {
+                // Sarcina 2: serverul a răspuns 409 Conflict
+                await DisplayAlertAsync("Descriere duplicată",
+                    "Există deja o listă cu această descriere.", "OK");
+                return;
+            }
             await Shell.Current.GoToAsync("..");
         }
-        catch (SQLiteException)
+        catch (HttpRequestException)
         {
             await DisplayAlertAsync("Eroare",
-                "Există deja o listă cu această descriere.", "OK");
+                "Lista nu a putut fi salvată. Serviciul web nu răspunde.", "OK");
         }
     }
 
@@ -63,7 +69,16 @@ public partial class ListPage : ContentPage, IQueryAttributable
             if (!confirm)
                 return;
 
-            await database.DeleteShopListAsync(slist);
+            try
+            {
+                await service.DeleteShopListAsync(slist.ID);
+            }
+            catch (HttpRequestException)
+            {
+                await DisplayAlertAsync("Eroare",
+                    "Lista nu a putut fi ștearsă. Serviciul web nu răspunde.", "OK");
+                return;
+            }
         }
 
         await Shell.Current.GoToAsync("..");
