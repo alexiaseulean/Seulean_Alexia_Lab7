@@ -1,0 +1,68 @@
+@baseUrl = http://localhost:5176
+
+### 1. GET - toate listele (200, [])
+GET {{baseUrl}}/api/shoplists
+Accept: application/json
+
+### 2. POST - lista 1 (201)
+POST {{baseUrl}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Cumparaturi saptamana",
+  "date": "2026-12-14T00:00:00",
+  "budget": 250
+}
+
+### 3. POST - lista 2 (201)
+POST {{baseUrl}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Petrecere Craciun",
+  "date": "2026-12-20T00:00:00",
+  "budget": 500
+}
+
+### 4. POST - lista 3 (201)
+POST {{baseUrl}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Rechizite",
+  "date": "2026-12-15T00:00:00",
+  "budget": 80
+}
+
+### 5. PUT - modifică lista 1 (204)
+PUT {{baseUrl}}/api/shoplists/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "description": "Cumparaturi saptamana - lapte si paine",
+  "date": "2026-12-14T00:00:00",
+  "budget": 300
+}
+
+### 6. DELETE - șterge lista 3 (204)
+DELETE {{baseUrl}}/api/shoplists/3
+
+### 7. POST gol - validare (400)
+POST {{baseUrl}}/api/shoplists
+Content-Type: application/json
+
+{}
+
+### 8. Sarcina 1 - căutare (200, găsește lista 1)
+GET {{baseUrl}}/api/shoplists/search?text=lapte
+
+### 9. Sarcina 2 - descriere duplicată (409 Conflict)
+POST {{baseUrl}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Petrecere Craciun",
+  "date": "2026-12-14T00:00:00",
+  "budget": 100
+}
